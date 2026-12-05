@@ -49,7 +49,41 @@ it('can draw an arrow', function (): void {
     $html = (string) $this->blade('<x-sat::tooltip text="A" arrow placement="bottom">Т</x-sat::tooltip>');
 
     expect($html)->toContain('rotate-45');
-    expect($html)->toContain('bottom-full left-1/2');
+    expect($html)->toContain('bottom-full');
+    expect($html)->toContain("'left: ' + arrowX + 'px'");
+});
+
+it('keeps the arrow pointing at the trigger when the bubble is clamped', function (): void {
+    $html = (string) $this->blade('<x-sat::tooltip text="A" arrow>Т</x-sat::tooltip>');
+
+    expect($html)->toContain('trigger.left + trigger.width / 2 - this.left');
+    expect($html)->toContain('Math.max(margin, tip.width - margin)');
+});
+
+it('hides when the page scrolls', function (): void {
+    $html = (string) $this->blade('<x-sat::tooltip text="A">Т</x-sat::tooltip>');
+
+    expect($html)->toContain('x-on:scroll.window.capture="hide()"');
+});
+
+it('hides when the pointer leaves the window', function (): void {
+    $html = (string) $this->blade('<x-sat::tooltip text="A">Т</x-sat::tooltip>');
+
+    expect($html)->toContain('x-on:mouseout.window');
+    expect($html)->toContain('$event.relatedTarget || hide()');
+});
+
+it('can auto hide after a timeout', function (): void {
+    $html = (string) $this->blade('<x-sat::tooltip text="A" :auto-hide="1500">Т</x-sat::tooltip>');
+
+    expect($html)->toContain('autoHide: 1500');
+    expect($html)->toContain('setTimeout(() => this.hide(), this.autoHide)');
+});
+
+it('repositions when the window is resized', function (): void {
+    $html = (string) $this->blade('<x-sat::tooltip text="A">Т</x-sat::tooltip>');
+
+    expect($html)->toContain('x-on:resize.window="open && position()"');
 });
 
 it('can remove the gap so corners touch', function (): void {
