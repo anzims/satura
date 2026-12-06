@@ -45,7 +45,7 @@ it('accepts the corner written with a space', function (): void {
 it('meets the corner of a side placement diagonally', function (): void {
     $html = (string) $this->blade('<x-sat::tooltip text="A" placement="right bottom">Т</x-sat::tooltip>');
 
-    expect($html)->toContain("this.corner === 'top' ? trigger.top - h : trigger.bottom");
+    expect($html)->toContain("corner === 'top' ? trigger.top - h : trigger.bottom");
 });
 
 it('ignores contradictory or unknown placements', function (): void {
@@ -196,4 +196,12 @@ it('hides the arrow when the bubble is clamped onto the trigger', function (): v
 
     expect($html)->toContain('this.arrowVisible = overlap <= 0');
     expect($html)->toContain('x-show="arrowVisible"');
+});
+
+it('moves to a perpendicular side when nothing fits beside the trigger', function (): void {
+    $html = (string) $this->blade('<x-sat::tooltip text="A" placement="right">Т</x-sat::tooltip>');
+
+    expect($html)->toContain('const sideways =');
+    expect($html)->toContain('sideways[side].find(fits) ?? side');
+    expect($html)->toContain('along.includes(corner)');
 });

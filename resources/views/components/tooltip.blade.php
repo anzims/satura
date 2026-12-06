@@ -140,10 +140,29 @@
             const margin = 8;
 
             const opposite = { top: 'bottom', bottom: 'top', left: 'right', right: 'left' };
+            const sideways = { top: ['left', 'right'], bottom: ['left', 'right'], left: ['top', 'bottom'], right: ['top', 'bottom'] };
             let side = this.side;
+            let align = this.align;
+            let corner = this.corner;
 
-            if (! this.fits(side, trigger, w, h, margin) && this.fits(opposite[side], trigger, w, h, margin)) {
-                side = opposite[side];
+            const fits = (candidate) => this.fits(candidate, trigger, w, h, margin);
+
+            if (! fits(side)) {
+                if (fits(opposite[side])) {
+                    side = opposite[side];
+                } else {
+                    // Ни сбоку, ни напротив не влезает — уходим на перпендикулярную сторону.
+                    side = sideways[side].find(fits) ?? side;
+                }
+            }
+
+            // Угол живёт только на перпендикулярной стороне; после разворота
+            // диагональ теряет смысл и выравнивание возвращается к центру.
+            const along = side === 'top' || side === 'bottom' ? ['left', 'right'] : ['top', 'bottom'];
+
+            if (align === 'corner' && ! along.includes(corner)) {
+                align = 'center';
+                corner = null;
             }
 
             this.effSide = side;
@@ -154,18 +173,18 @@
             if (side === 'top' || side === 'bottom') {
                 top = side === 'top' ? trigger.top - h - this.gap : trigger.bottom + this.gap;
 
-                if (this.align === 'corner') {
-                    left = this.corner === 'left' ? trigger.left - w : trigger.right;
-                } else if (this.align === 'start') { left = trigger.left; }
-                else if (this.align === 'end') { left = trigger.right - w; }
+                if (align === 'corner') {
+                    left = corner === 'left' ? trigger.left - w : trigger.right;
+                } else if (align === 'start') { left = trigger.left; }
+                else if (align === 'end') { left = trigger.right - w; }
                 else { left = trigger.left + trigger.width / 2 - w / 2; }
             } else {
                 left = side === 'left' ? trigger.left - w - this.gap : trigger.right + this.gap;
 
-                if (this.align === 'corner') {
-                    top = this.corner === 'top' ? trigger.top - h : trigger.bottom;
-                } else if (this.align === 'start') { top = trigger.top; }
-                else if (this.align === 'end') { top = trigger.bottom - h; }
+                if (align === 'corner') {
+                    top = corner === 'top' ? trigger.top - h : trigger.bottom;
+                } else if (align === 'start') { top = trigger.top; }
+                else if (align === 'end') { top = trigger.bottom - h; }
                 else { top = trigger.top + trigger.height / 2 - h / 2; }
             }
 
