@@ -7,6 +7,7 @@
     'autoHide' => 0,
     'arrow' => false,
     'maxWidth' => 'xs',
+    'bgOpacity' => 100,
 ])
 
 @php
@@ -61,6 +62,27 @@
     $widthStyle = $cap === null
         ? 'max-width: calc(100vw - 1rem);'
         : 'max-width: min('.$cap.', calc(100vw - 1rem));';
+
+    // Прозрачность только у фона: текст и стрелка остаются непрозрачными.
+    $alphas = [
+        100 => 'bg-neutral-900 dark:bg-neutral-100',
+        95 => 'bg-neutral-900/95 dark:bg-neutral-100/95',
+        90 => 'bg-neutral-900/90 dark:bg-neutral-100/90',
+        80 => 'bg-neutral-900/80 dark:bg-neutral-100/80',
+        75 => 'bg-neutral-900/75 dark:bg-neutral-100/75',
+        50 => 'bg-neutral-900/50 dark:bg-neutral-100/50',
+    ];
+
+    $requested = max(0, min(100, (int) $bgOpacity));
+    $step = array_key_first($alphas);
+
+    foreach (array_keys($alphas) as $candidate) {
+        if (abs($candidate - $requested) < abs($step - $requested)) {
+            $step = $candidate;
+        }
+    }
+
+    $bgClass = $alphas[$step];
 
     $tipId = 'satura-tooltip-'.substr(md5(uniqid('', true)), 0, 8);
 @endphp
@@ -230,13 +252,13 @@
             x-on:mouseenter="cancelHide()"
             x-on:mouseleave="hide()"
             :style="'{{ $widthStyle }} top: ' + top + 'px; left: ' + left + 'px; visibility: ' + (shown ? 'visible' : 'hidden') + '; opacity: ' + (shown ? 1 : 0) + '; transition: opacity ' + fade + 'ms ease, visibility 0s linear ' + (shown ? 0 : fade) + 'ms'"
-            class="pointer-events-auto fixed z-50 rounded-ui-sm bg-neutral-900 px-2 py-1 text-ui-2xs text-white shadow-lg dark:bg-neutral-100 dark:text-neutral-900"
+            class="pointer-events-auto fixed z-50 rounded-ui-sm {{ $bgClass }} px-2 py-1 text-ui-2xs text-white shadow-lg dark:text-neutral-900"
         >
             {{ $text ?? '' }}
 
             @if ($arrow)
                 <span
-                    class="absolute size-1.5 rotate-45 bg-neutral-900 dark:bg-neutral-100"
+                    class="absolute size-1.5 rotate-45 {{ $bgClass }}"
                     x-show="arrowVisible"
                     :class="{
                         'top-full -translate-x-1/2 -translate-y-1/2': effSide === 'top',

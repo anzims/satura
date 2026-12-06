@@ -205,3 +205,16 @@ it('moves to a perpendicular side when nothing fits beside the trigger', functio
     expect($html)->toContain('sideways[side].find(fits) ?? side');
     expect($html)->toContain('along.includes(corner)');
 });
+
+it('can make only the background translucent', function (): void {
+    $html = (string) $this->blade('<x-sat::tooltip text="A">Т</x-sat::tooltip>');
+    expect($html)->toContain('bg-neutral-900 dark:bg-neutral-100');
+    expect($html)->not->toContain('text-white/');
+
+    $html = (string) $this->blade('<x-sat::tooltip text="A" arrow :bg-opacity="90">Т</x-sat::tooltip>');
+    expect(substr_count($html, 'bg-neutral-900/90 dark:bg-neutral-100/90'))->toBe(2);
+
+    // Округляем до ближайшей ступени из набора.
+    expect((string) $this->blade('<x-sat::tooltip text="A" :bg-opacity="37">Т</x-sat::tooltip>'))
+        ->toContain('bg-neutral-900/50 dark:bg-neutral-100/50');
+});
