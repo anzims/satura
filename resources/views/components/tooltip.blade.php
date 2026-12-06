@@ -3,6 +3,7 @@
     'placement' => 'top',
     'offset' => 'sm',
     'delay' => 120,
+    'hideDelay' => 100,
     'autoHide' => 0,
     'arrow' => false,
     'maxWidth' => 'xs',
@@ -43,6 +44,7 @@
 
     $gap = $offset === 'none' ? 0 : 6;
     $delay = max(0, (int) $delay);
+    $hideDelay = max(0, (int) $hideDelay);
     $autoHide = max(0, (int) $autoHide);
 
     $widths = [
@@ -60,7 +62,9 @@
         open: false,
         shown: false,
         timer: null,
+        hideTimer: null,
         autoTimer: null,
+        fade: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 150,
         top: 0,
         left: 0,
         arrowX: 0,
@@ -70,9 +74,11 @@
         align: '{{ $align }}',
         corner: '{{ $corner ?? '' }}',
         gap: {{ $gap }},
+        hideDelay: {{ $hideDelay }},
         autoHide: {{ $autoHide }},
         show() {
             clearTimeout(this.timer);
+            clearTimeout(this.hideTimer);
             this.timer = setTimeout(() => {
                 this.open = true;
                 this.$nextTick(() => {
@@ -84,11 +90,22 @@
                 });
             }, {{ $delay }});
         },
-        hide() {
+        hide(immediate = false) {
             clearTimeout(this.timer);
+            clearTimeout(this.hideTimer);
             clearTimeout(this.autoTimer);
-            this.open = false;
-            this.shown = false;
+
+            if (immediate || this.hideDelay === 0) {
+                this.open = false;
+                this.shown = false;
+
+                return;
+            }
+
+            this.hideTimer = setTimeout(() => {
+                this.open = false;
+                this.shown = false;
+            }, this.hideDelay);
         },
         fits(side, trigger, w, h, margin) {
             return {
@@ -150,10 +167,10 @@
     x-on:mouseleave="hide()"
     x-on:focusin="show()"
     x-on:focusout="hide()"
-    x-on:keydown.escape="hide()"
-    x-on:scroll.window.capture="hide()"
+    x-on:keydown.escape="hide(true)"
+    x-on:scroll.window.capture="hide(true)"
     x-on:resize.window="open && position()"
-    x-on:mouseout.window="$event.relatedTarget || hide()"
+    x-on:mouseout.window="$event.relatedTarget || hide(true)"
     {{ $attributes->class(['inline-flex']) }}
 >
     <span x-ref="trigger" class="inline-flex">{{ $slot }}</span>
@@ -163,7 +180,7 @@
             x-ref="tip"
             x-cloak
             role="tooltip"
-            :style="'top: ' + top + 'px; left: ' + left + 'px; visibility: ' + (shown ? 'visible' : 'hidden')"
+            :style="'top: ' + top + 'px; left: ' + left + 'px; visibility: ' + (shown ? 'visible' : 'hidden') + '; opacity: ' + (shown ? 1 : 0) + '; transition: opacity ' + fade + 'ms ease, visibility 0s linear ' + (shown ? 0 : fade) + 'ms'"
             class="pointer-events-none fixed z-50 rounded-ui-sm bg-neutral-900 px-2 py-1 text-ui-2xs text-white shadow-lg dark:bg-neutral-100 dark:text-neutral-900 {{ $width }}"
         >
             {{ $text ?? '' }}

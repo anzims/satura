@@ -111,14 +111,37 @@ it('keeps the arrow pointing at the trigger when the bubble is clamped', functio
 it('hides when the page scrolls', function (): void {
     $html = (string) $this->blade('<x-sat::tooltip text="A">Т</x-sat::tooltip>');
 
-    expect($html)->toContain('x-on:scroll.window.capture="hide()"');
+    expect($html)->toContain('x-on:scroll.window.capture="hide(true)"');
 });
 
 it('hides when the pointer leaves the window', function (): void {
     $html = (string) $this->blade('<x-sat::tooltip text="A">Т</x-sat::tooltip>');
 
     expect($html)->toContain('x-on:mouseout.window');
-    expect($html)->toContain('$event.relatedTarget || hide()');
+    expect($html)->toContain('$event.relatedTarget || hide(true)');
+});
+
+it('waits a moment before hiding', function (): void {
+    $html = (string) $this->blade('<x-sat::tooltip text="A">Т</x-sat::tooltip>');
+
+    expect($html)->toContain('hideDelay: 100');
+    expect($html)->toContain('this.hideTimer = setTimeout');
+
+    expect((string) $this->blade('<x-sat::tooltip text="A" :hide-delay="0">Т</x-sat::tooltip>'))->toContain('hideDelay: 0');
+});
+
+it('hides immediately on escape and scroll', function (): void {
+    $html = (string) $this->blade('<x-sat::tooltip text="A">Т</x-sat::tooltip>');
+
+    expect($html)->toContain('x-on:keydown.escape="hide(true)"');
+});
+
+it('fades in and out unless the user asked for less motion', function (): void {
+    $html = (string) $this->blade('<x-sat::tooltip text="A">Т</x-sat::tooltip>');
+
+    expect($html)->toContain('prefers-reduced-motion: reduce');
+    expect($html)->toContain('transition: opacity ');
+    expect($html)->toContain('visibility 0s linear ');
 });
 
 it('can auto hide after a timeout', function (): void {
