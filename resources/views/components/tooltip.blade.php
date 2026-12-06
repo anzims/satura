@@ -9,22 +9,36 @@
 ])
 
 @php
-    $parts = explode('-', (string) $placement);
-    $side = $parts[0] ?? 'top';
-    $align = $parts[1] ?? 'center';
+    // "bottom right", "bottom-right" и "bottom_right" — одно и то же.
+    $tokens = preg_split('/[\s_-]+/', mb_strtolower(trim((string) $placement)), -1, PREG_SPLIT_NO_EMPTY) ?: [];
 
-    if (! in_array($side, ['top', 'bottom', 'left', 'right'], true)) {
+    $side = $tokens[0] ?? '';
+    $known = in_array($side, ['top', 'bottom', 'left', 'right'], true);
+    $second = $known ? ($tokens[1] ?? '') : '';
+
+    // Неизвестная сторона — не ломаем разметку, а показываем подсказку сверху.
+    if (! $known) {
         $side = 'top';
+        $second = '';
     }
 
+    $align = 'center';
     $corner = null;
 
-    if (in_array($placement, ['top-left', 'top-right', 'bottom-left', 'bottom-right'], true)) {
-        $corner = str_ends_with((string) $placement, 'left') ? 'left' : 'right';
-        $side = str_starts_with((string) $placement, 'top') ? 'top' : 'bottom';
-        $align = 'corner';
-    } elseif (! in_array($align, ['start', 'center', 'end'], true)) {
-        $align = 'center';
+    // Второй токен — перпендикулярная сторона: пузырь цепляется за угол
+    // триггера по диагонали. Совпадающие и параллельные оси («right left»,
+    // «top bottom», «left left») отбрасываем — остаётся обычное положение.
+    if (in_array($second, ['top', 'bottom', 'left', 'right'], true) && $second !== $side) {
+        $perpendicular = in_array($side, ['top', 'bottom'], true)
+            ? in_array($second, ['left', 'right'], true)
+            : in_array($second, ['top', 'bottom'], true);
+
+        if ($perpendicular) {
+            $corner = $second;
+            $align = 'corner';
+        }
+    } elseif (in_array($second, ['start', 'center', 'end'], true)) {
+        $align = $second;
     }
 
     $gap = $offset === 'none' ? 0 : 6;
@@ -113,7 +127,9 @@
             } else {
                 left = side === 'left' ? trigger.left - w - this.gap : trigger.right + this.gap;
 
-                if (this.align === 'start') { top = trigger.top; }
+                if (this.align === 'corner') {
+                    top = this.corner === 'top' ? trigger.top - h : trigger.bottom;
+                } else if (this.align === 'start') { top = trigger.top; }
                 else if (this.align === 'end') { top = trigger.bottom - h; }
                 else { top = trigger.top + trigger.height / 2 - h / 2; }
             }

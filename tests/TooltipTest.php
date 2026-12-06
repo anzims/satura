@@ -31,6 +31,38 @@ it('meets the corner of the trigger diagonally', function (): void {
         ->assertSee('trigger.right', false);
 });
 
+it('accepts the corner written with a space', function (): void {
+    $this->blade('<x-sat::tooltip text="A" placement="bottom right">Т</x-sat::tooltip>')
+        ->assertSee("align: 'corner'", false)
+        ->assertSee("corner: 'right'", false);
+
+    $this->blade('<x-sat::tooltip text="B" placement="right top">Т</x-sat::tooltip>')
+        ->assertSee("side: 'right'", false)
+        ->assertSee("align: 'corner'", false)
+        ->assertSee("corner: 'top'", false);
+});
+
+it('meets the corner of a side placement diagonally', function (): void {
+    $html = (string) $this->blade('<x-sat::tooltip text="A" placement="right bottom">Т</x-sat::tooltip>');
+
+    expect($html)->toContain("this.corner === 'top' ? trigger.top - h : trigger.bottom");
+});
+
+it('ignores contradictory or unknown placements', function (): void {
+    $this->blade('<x-sat::tooltip text="A" placement="right left">Т</x-sat::tooltip>')
+        ->assertSee("side: 'right'", false)
+        ->assertSee("align: 'center'", false)
+        ->assertDontSee("corner: 'left'", false);
+
+    $this->blade('<x-sat::tooltip text="B" placement="top bottom">Т</x-sat::tooltip>')
+        ->assertSee("side: 'top'", false)
+        ->assertSee("align: 'center'", false);
+
+    $this->blade('<x-sat::tooltip text="C" placement="banana">Т</x-sat::tooltip>')
+        ->assertSee("side: 'top'", false)
+        ->assertSee("align: 'center'", false);
+});
+
 it('keeps the bubble inside the viewport', function (): void {
     $html = (string) $this->blade('<x-sat::tooltip text="A">Т</x-sat::tooltip>');
 
