@@ -39,24 +39,12 @@
     ];
 
     $width = $widths[$maxWidth] ?? $widths['xs'];
-
-    $vertical = in_array($side, ['top', 'bottom'], true);
-
-    $arrowPosition = match ($side) {
-        'bottom' => 'bottom-full translate-y-1/2',
-        'left' => 'left-full -translate-x-1/2',
-        'right' => 'right-full translate-x-1/2',
-        default => 'top-full -translate-y-1/2',
-    };
-
-    $arrowCentering = $vertical ? '-translate-x-1/2' : '-translate-y-1/2';
-    $arrowAxis = $vertical ? 'left' : 'top';
-    $arrowValue = $vertical ? 'arrowX' : 'arrowY';
 @endphp
 
 <span
     x-data="{
         open: false,
+        shown: false,
         timer: null,
         autoTimer: null,
         top: 0,
@@ -64,6 +52,7 @@
         arrowX: 0,
         arrowY: 0,
         side: '{{ $side }}',
+        effSide: '{{ $side }}',
         align: '{{ $align }}',
         corner: '{{ $corner ?? '' }}',
         gap: {{ $gap }},
@@ -74,6 +63,7 @@
                 this.open = true;
                 this.$nextTick(() => {
                     this.position();
+                    this.shown = true;
                     if (this.autoHide > 0) {
                         this.autoTimer = setTimeout(() => this.hide(), this.autoHide);
                     }
@@ -84,44 +74,59 @@
             clearTimeout(this.timer);
             clearTimeout(this.autoTimer);
             this.open = false;
+            this.shown = false;
+        },
+        fits(side, trigger, w, h, margin) {
+            return {
+                top: trigger.top - h - this.gap >= margin,
+                bottom: trigger.bottom + h + this.gap <= window.innerHeight - margin,
+                left: trigger.left - w - this.gap >= margin,
+                right: trigger.right + w + this.gap <= window.innerWidth - margin,
+            }[side];
         },
         position() {
             const trigger = this.$refs.trigger.getBoundingClientRect();
-            const tip = this.$refs.tip.getBoundingClientRect();
+            const w = this.$refs.tip.offsetWidth;
+            const h = this.$refs.tip.offsetHeight;
             const margin = 8;
+
+            const opposite = { top: 'bottom', bottom: 'top', left: 'right', right: 'left' };
+            let side = this.side;
+
+            if (! this.fits(side, trigger, w, h, margin) && this.fits(opposite[side], trigger, w, h, margin)) {
+                side = opposite[side];
+            }
+
+            this.effSide = side;
 
             let top = 0;
             let left = 0;
 
-            if (this.side === 'top' || this.side === 'bottom') {
-                top = this.side === 'top'
-                    ? trigger.top - tip.height - this.gap
-                    : trigger.bottom + this.gap;
+            if (side === 'top' || side === 'bottom') {
+                top = side === 'top' ? trigger.top - h - this.gap : trigger.bottom + this.gap;
 
                 if (this.align === 'corner') {
-                    left = this.corner === 'left' ? trigger.left - tip.width : trigger.right;
+                    left = this.corner === 'left' ? trigger.left - w : trigger.right;
                 } else if (this.align === 'start') { left = trigger.left; }
-                else if (this.align === 'end') { left = trigger.right - tip.width; }
-                else { left = trigger.left + trigger.width / 2 - tip.width / 2; }
+                else if (this.align === 'end') { left = trigger.right - w; }
+                else { left = trigger.left + trigger.width / 2 - w / 2; }
             } else {
-                left = this.side === 'left'
-                    ? trigger.left - tip.width - this.gap
-                    : trigger.right + this.gap;
+                left = side === 'left' ? trigger.left - w - this.gap : trigger.right + this.gap;
 
                 if (this.align === 'start') { top = trigger.top; }
-                else if (this.align === 'end') { top = trigger.bottom - tip.height; }
-                else { top = trigger.top + trigger.height / 2 - tip.height / 2; }
+                else if (this.align === 'end') { top = trigger.bottom - h; }
+                else { top = trigger.top + trigger.height / 2 - h / 2; }
             }
 
-            this.top = Math.min(Math.max(margin, top), window.innerHeight - tip.height - margin);
-            this.left = Math.min(Math.max(margin, left), window.innerWidth - tip.width - margin);
+            this.top = Math.min(Math.max(margin, top), window.innerHeight - h - margin);
+            this.left = Math.min(Math.max(margin, left), window.innerWidth - w - margin);
 
-            if (this.side === 'top' || this.side === 'bottom') {
+            if (side === 'top' || side === 'bottom') {
                 const center = trigger.left + trigger.width / 2 - this.left;
-                this.arrowX = Math.min(Math.max(margin, center), Math.max(margin, tip.width - margin));
+                this.arrowX = Math.min(Math.max(margin, center), Math.max(margin, w - margin));
             } else {
                 const center = trigger.top + trigger.height / 2 - this.top;
-                this.arrowY = Math.min(Math.max(margin, center), Math.max(margin, tip.height - margin));
+                this.arrowY = Math.min(Math.max(margin, center), Math.max(margin, h - margin));
             }
         },
     }"
@@ -140,18 +145,23 @@
     <template x-teleport="body">
         <span
             x-ref="tip"
-            x-show="open"
             x-cloak
             role="tooltip"
-            :style="'top: ' + top + 'px; left: ' + left + 'px'"
+            :style="'top: ' + top + 'px; left: ' + left + 'px; visibility: ' + (shown ? 'visible' : 'hidden')"
             class="pointer-events-none fixed z-50 rounded-ui-sm bg-neutral-900 px-2 py-1 text-ui-2xs text-white shadow-lg dark:bg-neutral-100 dark:text-neutral-900 {{ $width }}"
         >
             {{ $text ?? '' }}
 
             @if ($arrow)
                 <span
-                    class="absolute size-1.5 rotate-45 bg-neutral-900 dark:bg-neutral-100 {{ $arrowPosition }} {{ $arrowCentering }}"
-                    :style="'{{ $arrowAxis }}: ' + {{ $arrowValue }} + 'px'"
+                    class="absolute size-1.5 rotate-45 bg-neutral-900 dark:bg-neutral-100"
+                    :class="{
+                        'top-full -translate-x-1/2 -translate-y-1/2': effSide === 'top',
+                        'bottom-full -translate-x-1/2 translate-y-1/2': effSide === 'bottom',
+                        'left-full -translate-x-1/2 -translate-y-1/2': effSide === 'left',
+                        'right-full translate-x-1/2 -translate-y-1/2': effSide === 'right',
+                    }"
+                    :style="effSide === 'top' || effSide === 'bottom' ? 'left: ' + arrowX + 'px' : 'top: ' + arrowY + 'px'"
                     aria-hidden="true"
                 ></span>
             @endif

@@ -24,7 +24,7 @@ it('meets the corner of the trigger diagonally', function (): void {
     $this->blade('<x-sat::tooltip text="A" placement="top-left">Т</x-sat::tooltip>')
         ->assertSee("align: 'corner'", false)
         ->assertSee("corner: 'left'", false)
-        ->assertSee('trigger.left - tip.width', false);
+        ->assertSee('trigger.left - w', false);
 
     $this->blade('<x-sat::tooltip text="B" placement="bottom-right">Т</x-sat::tooltip>')
         ->assertSee("corner: 'right'", false)
@@ -34,8 +34,24 @@ it('meets the corner of the trigger diagonally', function (): void {
 it('keeps the bubble inside the viewport', function (): void {
     $html = (string) $this->blade('<x-sat::tooltip text="A">Т</x-sat::tooltip>');
 
-    expect($html)->toContain('Math.min(Math.max(margin, top), window.innerHeight - tip.height - margin)');
-    expect($html)->toContain('Math.min(Math.max(margin, left), window.innerWidth - tip.width - margin)');
+    expect($html)->toContain('Math.min(Math.max(margin, top), window.innerHeight - h - margin)');
+    expect($html)->toContain('Math.min(Math.max(margin, left), window.innerWidth - w - margin)');
+});
+
+it('measures the bubble while it still has a layout box', function (): void {
+    $html = (string) $this->blade('<x-sat::tooltip text="A">Т</x-sat::tooltip>');
+
+    expect($html)->toContain('this.$refs.tip.offsetWidth');
+    expect($html)->toContain('this.$refs.tip.offsetHeight');
+    expect($html)->not->toContain('x-show="open"');
+    expect($html)->toContain("(shown ? 'visible' : 'hidden')");
+});
+
+it('flips to the opposite side when the preferred one does not fit', function (): void {
+    $html = (string) $this->blade('<x-sat::tooltip text="A" placement="top">Т</x-sat::tooltip>');
+
+    expect($html)->toContain("const opposite = { top: 'bottom', bottom: 'top', left: 'right', right: 'left' }");
+    expect($html)->toContain('this.effSide = side');
 });
 
 it('waits before showing', function (): void {
@@ -57,7 +73,7 @@ it('keeps the arrow pointing at the trigger when the bubble is clamped', functio
     $html = (string) $this->blade('<x-sat::tooltip text="A" arrow>Т</x-sat::tooltip>');
 
     expect($html)->toContain('trigger.left + trigger.width / 2 - this.left');
-    expect($html)->toContain('Math.max(margin, tip.width - margin)');
+    expect($html)->toContain('Math.max(margin, w - margin)');
 });
 
 it('hides when the page scrolls', function (): void {
