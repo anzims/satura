@@ -47,14 +47,22 @@
     $hideDelay = max(0, (int) $hideDelay);
     $autoHide = max(0, (int) $autoHide);
 
-    $widths = [
-        'none' => '',
-        'xs' => 'max-w-xs',
-        'sm' => 'max-w-sm',
-        'md' => 'max-w-md',
+    $caps = [
+        'none' => null,
+        'xs' => '20rem',
+        'sm' => '24rem',
+        'md' => '28rem',
     ];
 
-    $width = $widths[$maxWidth] ?? $widths['xs'];
+    $cap = array_key_exists($maxWidth, $caps) ? $caps[$maxWidth] : $caps['xs'];
+
+    // Ширина никогда не больше вьюпорта: иначе на узком экране пузырь ложится
+    // поверх триггера и стрелка смотрит в него.
+    $widthStyle = $cap === null
+        ? 'max-width: calc(100vw - 1rem);'
+        : 'max-width: min('.$cap.', calc(100vw - 1rem));';
+
+    $tipId = 'satura-tooltip-'.substr(md5(uniqid('', true)), 0, 8);
 @endphp
 
 <span
@@ -69,6 +77,8 @@
         left: 0,
         arrowX: 0,
         arrowY: 0,
+        arrowVisible: true,
+        tipId: '{{ $tipId }}',
         side: '{{ $side }}',
         effSide: '{{ $side }}',
         align: '{{ $align }}',
@@ -76,6 +86,11 @@
         gap: {{ $gap }},
         hideDelay: {{ $hideDelay }},
         autoHide: {{ $autoHide }},
+        init() {
+            // Подсказка — описание триггера для скринридеров.
+            const target = this.$refs.trigger.querySelector('a, button, input, select, textarea, [tabindex]') || this.$refs.trigger;
+            target.setAttribute('aria-describedby', this.tipId);
+        },
         show() {
             clearTimeout(this.timer);
             clearTimeout(this.hideTimer);
@@ -89,6 +104,9 @@
                     }
                 });
             }, {{ $delay }});
+        },
+        cancelHide() {
+            clearTimeout(this.hideTimer);
         },
         hide(immediate = false) {
             clearTimeout(this.timer);
@@ -154,7 +172,16 @@
             this.top = Math.min(Math.max(margin, top), window.innerHeight - h - margin);
             this.left = Math.min(Math.max(margin, left), window.innerWidth - w - margin);
 
-            if (side === 'top' || side === 'bottom') {
+            const vertical = side === 'top' || side === 'bottom';
+
+            // Если прижатие положило пузырь на триггер, стрелке некуда смотреть.
+            const overlap = vertical
+                ? Math.min(this.top + h, trigger.bottom) - Math.max(this.top, trigger.top)
+                : Math.min(this.left + w, trigger.right) - Math.max(this.left, trigger.left);
+
+            this.arrowVisible = overlap <= 0;
+
+            if (vertical) {
                 const center = trigger.left + trigger.width / 2 - this.left;
                 this.arrowX = Math.min(Math.max(margin, center), Math.max(margin, w - margin));
             } else {
@@ -167,7 +194,7 @@
     x-on:mouseleave="hide()"
     x-on:focusin="show()"
     x-on:focusout="hide()"
-    x-on:keydown.escape="hide(true)"
+    x-on:keydown.escape.window="hide(true)"
     x-on:scroll.window.capture="hide(true)"
     x-on:resize.window="open && position()"
     x-on:mouseout.window="$event.relatedTarget || hide(true)"
@@ -179,15 +206,19 @@
         <span
             x-ref="tip"
             x-cloak
+            id="{{ $tipId }}"
             role="tooltip"
-            :style="'top: ' + top + 'px; left: ' + left + 'px; visibility: ' + (shown ? 'visible' : 'hidden') + '; opacity: ' + (shown ? 1 : 0) + '; transition: opacity ' + fade + 'ms ease, visibility 0s linear ' + (shown ? 0 : fade) + 'ms'"
-            class="pointer-events-none fixed z-50 rounded-ui-sm bg-neutral-900 px-2 py-1 text-ui-2xs text-white shadow-lg dark:bg-neutral-100 dark:text-neutral-900 {{ $width }}"
+            x-on:mouseenter="cancelHide()"
+            x-on:mouseleave="hide()"
+            :style="'{{ $widthStyle }} top: ' + top + 'px; left: ' + left + 'px; visibility: ' + (shown ? 'visible' : 'hidden') + '; opacity: ' + (shown ? 1 : 0) + '; transition: opacity ' + fade + 'ms ease, visibility 0s linear ' + (shown ? 0 : fade) + 'ms'"
+            class="pointer-events-auto fixed z-50 rounded-ui-sm bg-neutral-900 px-2 py-1 text-ui-2xs text-white shadow-lg dark:bg-neutral-100 dark:text-neutral-900"
         >
             {{ $text ?? '' }}
 
             @if ($arrow)
                 <span
                     class="absolute size-1.5 rotate-45 bg-neutral-900 dark:bg-neutral-100"
+                    x-show="arrowVisible"
                     :class="{
                         'top-full -translate-x-1/2 -translate-y-1/2': effSide === 'top',
                         'bottom-full -translate-x-1/2 translate-y-1/2': effSide === 'bottom',

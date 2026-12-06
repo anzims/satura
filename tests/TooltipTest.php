@@ -133,7 +133,7 @@ it('waits a moment before hiding', function (): void {
 it('hides immediately on escape and scroll', function (): void {
     $html = (string) $this->blade('<x-sat::tooltip text="A">Т</x-sat::tooltip>');
 
-    expect($html)->toContain('x-on:keydown.escape="hide(true)"');
+    expect($html)->toContain('x-on:keydown.escape.window="hide(true)"');
 });
 
 it('fades in and out unless the user asked for less motion', function (): void {
@@ -161,4 +161,39 @@ it('can remove the gap so corners touch', function (): void {
     $html = (string) $this->blade('<x-sat::tooltip text="A" offset="none">Т</x-sat::tooltip>');
 
     expect($html)->toContain('gap: 0');
+});
+
+it('never grows wider than the viewport', function (): void {
+    $html = (string) $this->blade('<x-sat::tooltip text="A">Т</x-sat::tooltip>');
+    expect($html)->toContain('max-width: min(20rem, calc(100vw - 1rem))');
+
+    $html = (string) $this->blade('<x-sat::tooltip text="A" max-width="sm">Т</x-sat::tooltip>');
+    expect($html)->toContain('max-width: min(24rem, calc(100vw - 1rem))');
+
+    $html = (string) $this->blade('<x-sat::tooltip text="A" max-width="none">Т</x-sat::tooltip>');
+    expect($html)->toContain('max-width: calc(100vw - 1rem)');
+});
+
+it('lets the pointer move onto the bubble without it disappearing', function (): void {
+    $html = (string) $this->blade('<x-sat::tooltip text="A">Т</x-sat::tooltip>');
+
+    expect($html)->toContain('pointer-events-auto');
+    expect($html)->toContain('x-on:mouseenter="cancelHide()"');
+    expect($html)->toContain('cancelHide()');
+    expect($html)->toContain('clearTimeout(this.hideTimer)');
+});
+
+it('describes the trigger for screen readers', function (): void {
+    $html = (string) $this->blade('<x-sat::tooltip text="Сохранить"><button>OK</button></x-sat::tooltip>');
+
+    expect($html)->toContain('role="tooltip"');
+    expect($html)->toContain('aria-describedby');
+    expect($html)->toMatch('/id="satura-tooltip-[0-9a-f]{8}"/');
+});
+
+it('hides the arrow when the bubble is clamped onto the trigger', function (): void {
+    $html = (string) $this->blade('<x-sat::tooltip text="A" arrow>Т</x-sat::tooltip>');
+
+    expect($html)->toContain('this.arrowVisible = overlap <= 0');
+    expect($html)->toContain('x-show="arrowVisible"');
 });
