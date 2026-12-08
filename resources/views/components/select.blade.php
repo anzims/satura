@@ -9,7 +9,7 @@
 
 @php
     $id = $attributes->get('id') ?? 'sat-'.Illuminate\Support\Str::random(10);
-    $hasError = $error !== null || $invalid === true;
+    $hasError = filled($error) || (bool) $invalid;
 
     $field = $hasError
         ? 'border-ui-danger focus:border-ui-danger focus:ring-ui-danger/30'
@@ -45,7 +45,7 @@
         />
     </div>
 
-    @if ($error)
+    @if (filled($error))
         <x-sat::error :message="$error" />
     @elseif ($hint)
         <p class="text-ui-sm text-ui-muted">{{ $hint }}</p>

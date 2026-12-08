@@ -13,7 +13,7 @@
 
     {{ $slot }}
 
-    @if ($error)
+    @if (filled($error))
         <x-sat::error :message="$error" />
     @elseif ($hint)
         <p class="text-ui-sm text-ui-muted">{{ $hint }}</p>

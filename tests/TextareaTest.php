@@ -22,3 +22,13 @@ it('scales with the size scale', function (): void {
     $this->blade('<x-sat::textarea size="3xs" />')->assertSee('min-h-10', false);
     $this->blade('<x-sat::textarea size="3xl" />')->assertSee('min-h-40', false);
 });
+
+it('does not paint the field when the error is an empty string', function (): void {
+    $this->blade('<x-sat::textarea error="" />')
+        ->assertDontSee('aria-invalid', false);
+});
+
+it('anchors the textarea content to the top inside stretched grids', function (): void {
+    $this->blade('<x-sat::textarea />')
+        ->assertSee('grid content-start gap-1.5', false);
+});

@@ -39,3 +39,13 @@ it('supports colour and error', function (): void {
         ->assertSee('h-11', false)
         ->assertSee('border-ui-danger', false);
 });
+
+it('does not paint the field when the error is an empty string', function (): void {
+    $this->blade('<x-sat::select error=""><option>A</option></x-sat::select>')
+        ->assertDontSee('aria-invalid', false);
+});
+
+it('anchors the select content to the top inside stretched grids', function (): void {
+    $this->blade('<x-sat::select><option>A</option></x-sat::select>')
+        ->assertSee('grid content-start gap-1.5', false);
+});

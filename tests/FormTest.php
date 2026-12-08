@@ -109,11 +109,18 @@ it('scales the input radius with the size', function (string $size, string $radi
     ['3xl', 'rounded-[16px]'],
 ]);
 
-it('pins the field wrapper to the top so a hint does not shift the neighbour', function (): void {
-    // Сетка растягивает ячейку по высоте строки, а вместе с ней и auto-ряды:
-    // поле с примечанием уезжало вниз относительно соседа без примечания.
-    foreach (['input', 'select', 'textarea'] as $component) {
-        expect((string) $this->blade("<x-sat::{$component} label=\"A\" />"))
-            ->toContain('grid content-start gap-1.5');
-    }
+it('does not paint the field when the error is an empty string', function (): void {
+    $this->blade('<x-sat::input label="Email" error="" hint="Work address" />')
+        ->assertDontSee('aria-invalid', false)
+        ->assertSee('Work address', false);
+});
+
+it('anchors the input content to the top inside stretched grids', function (): void {
+    $this->blade('<x-sat::input label="Email" />')
+        ->assertSee('grid content-start gap-1.5', false);
+});
+
+it('anchors the field wrapper content to the top', function (): void {
+    $this->blade('<x-sat::field label="Name"><input name="name"></x-sat::field>')
+        ->assertSee('grid content-start gap-1.5', false);
 });
