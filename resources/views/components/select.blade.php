@@ -9,14 +9,14 @@
 
 @php
     $id = $attributes->get('id') ?? 'sat-'.Illuminate\Support\Str::random(10);
-    $hasError = $error !== null || $invalid === true;
+    $hasError = filled($error) || (bool) $invalid;
 
     $field = $hasError
         ? 'border-ui-danger focus:border-ui-danger focus:ring-ui-danger/30'
         : \Anzims\Satura\Support\Colors::field($color);
 @endphp
 
-<div class="grid gap-1.5">
+<div class="grid content-start gap-1.5">
     @if ($label)
         <x-sat::label :for="$id" :required="$attributes->has('required')">{{ $label }}</x-sat::label>
     @endif
@@ -45,7 +45,7 @@
         />
     </div>
 
-    @if ($error)
+    @if (filled($error))
         <x-sat::error :message="$error" />
     @elseif ($hint)
         <p class="text-ui-sm text-ui-muted">{{ $hint }}</p>

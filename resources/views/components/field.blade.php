@@ -6,14 +6,14 @@
     'required' => false,
 ])
 
-<div {{ $attributes->class(['grid gap-1.5']) }}>
+<div {{ $attributes->class(['grid content-start gap-1.5']) }}>
     @if ($label)
         <x-sat::label :for="$for" :required="$required">{{ $label }}</x-sat::label>
     @endif
 
     {{ $slot }}
 
-    @if ($error)
+    @if (filled($error))
         <x-sat::error :message="$error" />
     @elseif ($hint)
         <p class="text-ui-sm text-ui-muted">{{ $hint }}</p>
