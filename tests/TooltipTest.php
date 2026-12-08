@@ -96,7 +96,9 @@ it('waits before showing', function (): void {
 it('draws the arrow as a triangle so a translucent background does not double up', function (): void {
     $html = (string) $this->blade('<x-sat::tooltip text="A" arrow :bg-opacity="75">Т</x-sat::tooltip>');
 
-    expect($html)->toContain('width: 10px; height: 6px');
+    // Отвесная стрелка 10×6, боковая — 6×10: иначе она выходит вытянутой.
+    expect($html)->toContain("effSide === 'top' || effSide === 'bottom' ? 10 : 6");
+    expect($html)->toContain("effSide === 'top' || effSide === 'bottom' ? 6 : 10");
     expect($html)->not->toContain('rotate-45');
     expect(substr_count($html, 'bg-neutral-900/75'))->toBe(2);
 });

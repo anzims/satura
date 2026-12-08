@@ -267,7 +267,7 @@
                         'left-full -translate-y-1/2': effSide === 'left',
                         'right-full -translate-y-1/2': effSide === 'right',
                     }"
-                    :style="'width: 10px; height: 6px; clip-path: ' + (effSide === 'top' ? 'polygon(0 0, 100% 0, 50% 100%)' : effSide === 'bottom' ? 'polygon(50% 0, 100% 100%, 0 100%)' : effSide === 'left' ? 'polygon(0 0, 0 100%, 100% 50%)' : 'polygon(100% 0, 100% 100%, 0 50%)') + '; ' + (effSide === 'top' || effSide === 'bottom' ? 'left: ' + arrowX + 'px' : 'top: ' + arrowY + 'px')"
+                    :style="'width: ' + (effSide === 'top' || effSide === 'bottom' ? 10 : 6) + 'px; height: ' + (effSide === 'top' || effSide === 'bottom' ? 6 : 10) + 'px; clip-path: ' + (effSide === 'top' ? 'polygon(0 0, 100% 0, 50% 100%)' : effSide === 'bottom' ? 'polygon(50% 0, 100% 100%, 0 100%)' : effSide === 'left' ? 'polygon(0 0, 0 100%, 100% 50%)' : 'polygon(100% 0, 100% 100%, 0 50%)') + '; ' + (effSide === 'top' || effSide === 'bottom' ? 'left: ' + arrowX + 'px' : 'top: ' + arrowY + 'px')"
                     aria-hidden="true"
                 ></span>
             @endif
