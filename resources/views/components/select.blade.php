@@ -16,7 +16,7 @@
         : \Anzims\Satura\Support\Colors::field($color);
 @endphp
 
-<div class="grid gap-1.5">
+<div class="grid content-start gap-1.5">
     @if ($label)
         <x-sat::label :for="$id" :required="$attributes->has('required')">{{ $label }}</x-sat::label>
     @endif

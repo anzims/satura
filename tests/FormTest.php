@@ -108,3 +108,12 @@ it('scales the input radius with the size', function (string $size, string $radi
     ['md', 'rounded-[10px]'],
     ['3xl', 'rounded-[16px]'],
 ]);
+
+it('pins the field wrapper to the top so a hint does not shift the neighbour', function (): void {
+    // Сетка растягивает ячейку по высоте строки, а вместе с ней и auto-ряды:
+    // поле с примечанием уезжало вниз относительно соседа без примечания.
+    foreach (['input', 'select', 'textarea'] as $component) {
+        expect((string) $this->blade("<x-sat::{$component} label=\"A\" />"))
+            ->toContain('grid content-start gap-1.5');
+    }
+});
