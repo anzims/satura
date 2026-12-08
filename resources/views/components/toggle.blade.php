@@ -12,7 +12,7 @@
 ])
 
 @php
-    $id = $attributes->get('id') ?? 'sat-'.Illuminate\Support\Str::random(10);
+    $id = \Anzims\Satura\Support\FieldId::make($attributes, 'toggle', $label !== null ? (string) $label : null);
     $slider = $variant === 'slider';
 
     $track = $slider

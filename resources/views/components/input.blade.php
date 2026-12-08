@@ -9,7 +9,7 @@
 ])
 
 @php
-    $id = $attributes->get('id') ?? 'sat-'.Illuminate\Support\Str::random(10);
+    $id = \Anzims\Satura\Support\FieldId::make($attributes, 'input');
     $hasError = filled($error) || (bool) $invalid;
 
     $field = $hasError

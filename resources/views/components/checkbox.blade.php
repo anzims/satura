@@ -5,7 +5,7 @@
 ])
 
 @php
-    $id = $attributes->get('id') ?? 'sat-'.Illuminate\Support\Str::random(10);
+    $id = \Anzims\Satura\Support\FieldId::make($attributes, 'checkbox', $label !== null ? (string) $label : null);
 @endphp
 
 <label class="inline-flex cursor-pointer items-center gap-2">
