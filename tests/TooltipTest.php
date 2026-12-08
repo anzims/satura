@@ -93,11 +93,20 @@ it('waits before showing', function (): void {
     expect($html)->toContain('clearTimeout(this.timer)');
 });
 
+it('draws the arrow as a triangle so a translucent background does not double up', function (): void {
+    $html = (string) $this->blade('<x-sat::tooltip text="A" arrow :bg-opacity="75">Т</x-sat::tooltip>');
+
+    expect($html)->toContain('width: 10px; height: 6px');
+    expect($html)->not->toContain('rotate-45');
+    expect(substr_count($html, 'bg-neutral-900/75'))->toBe(2);
+});
+
 it('can draw an arrow', function (): void {
     $html = (string) $this->blade('<x-sat::tooltip text="A" arrow placement="bottom">Т</x-sat::tooltip>');
 
-    expect($html)->toContain('rotate-45');
-    expect($html)->toContain('bottom-full');
+    expect($html)->toContain('clip-path');
+    expect($html)->toContain('polygon(50% 0, 100% 100%, 0 100%)');
+    expect($html)->toContain("'bottom-full -translate-x-1/2'");
     expect($html)->toContain("'left: ' + arrowX + 'px'");
 });
 

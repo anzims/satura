@@ -258,15 +258,15 @@
 
             @if ($arrow)
                 <span
-                    class="absolute size-1.5 rotate-45 {{ $bgClass }}"
+                    class="absolute {{ $bgClass }}"
                     x-show="arrowVisible"
                     :class="{
-                        'top-full -translate-x-1/2 -translate-y-1/2': effSide === 'top',
-                        'bottom-full -translate-x-1/2 translate-y-1/2': effSide === 'bottom',
-                        'left-full -translate-x-1/2 -translate-y-1/2': effSide === 'left',
-                        'right-full translate-x-1/2 -translate-y-1/2': effSide === 'right',
+                        'top-full -translate-x-1/2': effSide === 'top',
+                        'bottom-full -translate-x-1/2': effSide === 'bottom',
+                        'left-full -translate-y-1/2': effSide === 'left',
+                        'right-full -translate-y-1/2': effSide === 'right',
                     }"
-                    :style="effSide === 'top' || effSide === 'bottom' ? 'left: ' + arrowX + 'px' : 'top: ' + arrowY + 'px'"
+                    :style="'width: 10px; height: 6px; clip-path: ' + (effSide === 'top' ? 'polygon(0 0, 100% 0, 50% 100%)' : effSide === 'bottom' ? 'polygon(50% 0, 100% 100%, 0 100%)' : effSide === 'left' ? 'polygon(0 0, 0 100%, 100% 50%)' : 'polygon(100% 0, 100% 100%, 0 50%)') + '; ' + (effSide === 'top' || effSide === 'bottom' ? 'left: ' + arrowX + 'px' : 'top: ' + arrowY + 'px')"
                     aria-hidden="true"
                 ></span>
             @endif
