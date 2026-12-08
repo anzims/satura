@@ -224,6 +224,9 @@ it('can make only the background translucent', function (): void {
     expect(substr_count($html, 'bg-neutral-900/90 dark:bg-neutral-100/90'))->toBe(2);
 
     // Округляем до ближайшей ступени из набора.
-    expect((string) $this->blade('<x-sat::tooltip text="A" :bg-opacity="37">Т</x-sat::tooltip>'))
+    expect((string) $this->blade('<x-sat::tooltip text="A" :bg-opacity="62">Т</x-sat::tooltip>'))
         ->toContain('bg-neutral-900/50 dark:bg-neutral-100/50');
+
+    expect((string) $this->blade('<x-sat::tooltip text="A" :bg-opacity="25">Т</x-sat::tooltip>'))
+        ->toContain('bg-neutral-900/25 dark:bg-neutral-100/25');
 });

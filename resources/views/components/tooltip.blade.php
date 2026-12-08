@@ -71,6 +71,7 @@
         80 => 'bg-neutral-900/80 dark:bg-neutral-100/80',
         75 => 'bg-neutral-900/75 dark:bg-neutral-100/75',
         50 => 'bg-neutral-900/50 dark:bg-neutral-100/50',
+        25 => 'bg-neutral-900/25 dark:bg-neutral-100/25',
     ];
 
     $requested = max(0, min(100, (int) $bgOpacity));
