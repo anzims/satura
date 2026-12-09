@@ -28,8 +28,26 @@ it('renders a footer and a close control', function (): void {
 it('closes when the dialog emits close', function (): void {
     $html = (string) $this->blade('<x-sat::modal><x-sat::modal.content title="Т">Тело</x-sat::modal.content></x-sat::modal>');
 
-    expect($html)->toContain('x-on:close="open = false"');
+    expect($html)->toContain('$dispatch(\'sat-modal-close\')');
     expect($html)->toContain('$event.target === $refs.dialog');
+});
+
+it('can start open for a server-driven modal', function (): void {
+    $this->blade('<x-sat::modal :open="true"><x-sat::modal.content title="Т">Тело</x-sat::modal.content></x-sat::modal>')
+        ->assertSee('x-data="{ open: true }"', false);
+});
+
+it('survives a Livewire morph so open state is not lost', function (): void {
+    $html = (string) $this->blade('<x-sat::modal :open="true"><x-sat::modal.content title="Т">Тело</x-sat::modal.content></x-sat::modal>');
+
+    // wire:ignore.self — Livewire не снимает атрибут open при перерисовке компонента.
+    expect($html)->toContain('wire:ignore.self');
+});
+
+it('does not push an already open dialog into the top layer twice', function (): void {
+    $html = (string) $this->blade('<x-sat::modal><x-sat::modal.content title="Т">Тело</x-sat::modal.content></x-sat::modal>');
+
+    expect($html)->toContain('$refs.dialog.open || $refs.dialog.showModal()');
 });
 
 it('takes the width from the base modal element', function (): void {

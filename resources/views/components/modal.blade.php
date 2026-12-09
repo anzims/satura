@@ -1,6 +1,7 @@
 @props([
     'width' => 'lg',
     'dim' => 'md',
+    'open' => false,
 ])
 
 @php
@@ -21,8 +22,11 @@
     $alpha = $dims[$dim] ?? $dims['md'];
 @endphp
 
+{{-- open — начальное состояние, если модалку открывает сервер (Livewire).
+     Диалог в top layer, поэтому вложенная модалка открывается поверх родительской,
+     не закрывая её; порядок в top layer — порядок вызовов showModal(). --}}
 <div
-    x-data="{ open: false }"
+    x-data="{ open: {{ $open ? 'true' : 'false' }} }"
     style="--sat-modal-width: {{ $modalWidth }}; --sat-backdrop-alpha: {{ $alpha }}"
     {{ $attributes->class(['contents']) }}
 >

@@ -5,9 +5,10 @@
 
 <dialog
     data-sat-modal
+    wire:ignore.self
     x-ref="dialog"
-    x-effect="open ? $refs.dialog.showModal() : ($refs.dialog.open && $refs.dialog.close())"
-    x-on:close="open = false"
+    x-effect="open ? ($refs.dialog.open || $refs.dialog.showModal()) : ($refs.dialog.open && $refs.dialog.close())"
+    x-on:close="open = false; $dispatch('sat-modal-close')"
     x-on:click="if ($event.target === $refs.dialog) open = false"
     {{ $attributes->class([
         'm-auto w-full overflow-hidden rounded-ui-lg border border-ui-border bg-ui-surface p-0 text-ui-fg shadow-xl ',
