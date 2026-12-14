@@ -110,13 +110,23 @@
         hideDelay: {{ $hideDelay }},
         autoHide: {{ $autoHide }},
         init() {
-            // Подсказка — описание триггера для скринридеров.
+            this.describe();
+        },
+        describe() {
+            // Подсказка — описание триггера для скринридеров. id плашки
+            // генерируется заново при каждом рендере, поэтому на морфе
+            // Livewire берём актуальный id из DOM, а не сохранённый.
+            if (! this.$refs.trigger) {
+                return;
+            }
+
             const target = this.$refs.trigger.querySelector('a, button, input, select, textarea, [tabindex]') || this.$refs.trigger;
-            target.setAttribute('aria-describedby', this.tipId);
+            target.setAttribute('aria-describedby', this.$refs.tip ? this.$refs.tip.id : this.tipId);
         },
         show() {
             clearTimeout(this.timer);
             clearTimeout(this.hideTimer);
+            this.describe();
             this.timer = setTimeout(() => {
                 this.open = true;
                 this.$nextTick(() => {
@@ -247,6 +257,11 @@
     <template x-teleport="body">
         <span
             x-ref="tip"
+            {{-- id меняется при каждом рендере, а Livewire на морфе сравнивает
+                 узлы по id. Стабильный wire:key держит правку узла на месте:
+                 без него плашка заменяется клоном без Alpine-скоупа и висит
+                 видимой в левом верхнем углу. --}}
+            wire:key="satura-tooltip"
             x-cloak
             id="{{ $tipId }}"
             role="tooltip"

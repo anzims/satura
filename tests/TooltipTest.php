@@ -10,6 +10,16 @@ it('renders a tooltip around the slot', function (): void {
         ->assertSee('<button>Кнопка</button>', false);
 });
 
+it('survives Livewire morphing', function (): void {
+    // id плашки случайный на каждом рендере, а морф Livewire сравнивает узлы
+    // по id. Стабильный wire:key удерживает правку на месте, иначе плашка
+    // заменяется клоном без Alpine-скоупа и висит видимой в углу экрана.
+    // aria-describedby после морфа берётся из актуального id в DOM.
+    $this->blade('<x-sat::tooltip text="Подсказка">Т</x-sat::tooltip>')
+        ->assertSee('wire:key="satura-tooltip"', false)
+        ->assertSee('this.$refs.tip ? this.$refs.tip.id : this.tipId', false);
+});
+
 it('places the bubble on the requested side', function (): void {
     $this->blade('<x-sat::tooltip text="Слева" placement="left">Т</x-sat::tooltip>')
         ->assertSee("side: 'left'", false)
