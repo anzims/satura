@@ -50,3 +50,43 @@ it('accepts a composed trigger', function (): void {
     </x-sat::tabs>')
         ->assertSee('<span>3</span>', false);
 });
+
+it('passes attributes through to the trigger', function (): void {
+    $html = (string) $this->blade('<x-sat::tabs default="one">
+        <x-slot:triggers>
+            <x-sat::tabs.trigger name="one" wire:click="setActiveTab(\'one\')" wire:loading.attr="disabled" disabled>Первый</x-sat::tabs.trigger>
+        </x-slot:triggers>
+        <x-sat::tabs.panel name="one">Текст</x-sat::tabs.panel>
+    </x-sat::tabs>');
+
+    expect($html)->toContain('wire:click="setActiveTab(\'one\')"');
+    expect($html)->toContain('wire:loading.attr="disabled"');
+    expect($html)->toContain('disabled="disabled"');
+});
+
+it('keeps its own click when a click handler is passed', function (): void {
+    $html = (string) $this->blade('<x-sat::tabs default="one">
+        <x-slot:triggers>
+            <x-sat::tabs.trigger name="one" x-on:click="console.log(1)">Первый</x-sat::tabs.trigger>
+        </x-slot:triggers>
+        <x-sat::tabs.panel name="one">Текст</x-sat::tabs.panel>
+    </x-sat::tabs>');
+
+    $decoded = html_entity_decode($html, ENT_QUOTES);
+
+    expect($decoded)->toContain('x-on:click="active = \'one\'; $dispatch(\'tab-changed\', { name: "one" }); console.log(1)"');
+    expect(substr_count($decoded, 'x-on:click='))->toBe(1);
+});
+
+it('dispatches tab-changed when switched', function (): void {
+    $html = (string) $this->blade('<x-sat::tabs default="one">
+        <x-slot:triggers>
+            <x-sat::tabs.trigger name="two">Второй</x-sat::tabs.trigger>
+        </x-slot:triggers>
+        <x-sat::tabs.panel name="two">Текст</x-sat::tabs.panel>
+    </x-sat::tabs>');
+
+    $decoded = html_entity_decode($html, ENT_QUOTES);
+
+    expect($decoded)->toContain('$dispatch(\'tab-changed\', { name: "two" })');
+});

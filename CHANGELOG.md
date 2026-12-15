@@ -6,6 +6,9 @@
 
 ### Added
 
+- `x-sat::tabs.trigger` прокидывает атрибуты на `<button>` (`wire:click`,
+  `disabled`, `x-*` и т. п.) и шлёт всплывающее `tab-changed` с `{ name }`.
+  Свой `x-on:click` выполняется после переключения вкладки.
 - `x-sat::modal` принимает `open` — начальное состояние для модалки, которую
   открывает сервер (Livewire): `<x-sat::modal :open="true">`.
 - Модалка в модалке: вложенный `<dialog>` встаёт в top layer поверх
