@@ -102,3 +102,28 @@ it('gives the outline variant a visible hover on tinted backgrounds', function (
     $this->blade('<x-sat::button color="amber" variant="outline">Продлить</x-sat::button>')
         ->assertSee('hover:bg-amber-100', false);
 });
+
+it('renders an anchor when href is given', function (): void {
+    $html = (string) $this->blade('<x-sat::button href="/report.md" download wire:navigate>Скачать</x-sat::button>');
+
+    expect($html)->toContain('<a');
+    expect($html)->toContain('href="/report.md"');
+    expect($html)->not->toContain('<button');
+    expect($html)->not->toContain('type="button"');
+    expect($html)->toContain('download');
+    expect($html)->toContain('wire:navigate');
+    expect($html)->toContain('Скачать');
+    expect($html)->toContain('bg-ui-accent');
+    expect($html)->toContain('h-10');
+    expect($html)->toContain('focus-visible:outline-2');
+});
+
+it('keeps loading on a link without a disabled attribute', function (): void {
+    $html = (string) $this->blade('<x-sat::button href="/report.md" loading>Ждите</x-sat::button>');
+
+    expect($html)->toContain('<a');
+    expect($html)->toContain('href="/report.md"');
+    expect($html)->toContain('aria-busy="true"');
+    expect($html)->toContain('animate-spin');
+    expect($html)->not->toContain('disabled="disabled"');
+});

@@ -11,6 +11,8 @@
   изображения, `hr`. Размеры `size="sm"|"base"`, цвета и фон — на токенах
   Satura, тёмная тема переключается вместе с ними.
 - Иконки `download`, `file`, `upload` в `x-sat::icon`.
+- `x-sat::button` и `x-sat::icon-button` принимают `href` и рендерят
+  `<a href="…">` с теми же классами и состояниями (без `type` и `disabled`).
 - `x-sat::tabs.trigger` прокидывает атрибуты на `<button>` (`wire:click`,
   `disabled`, `x-*` и т. п.) и шлёт всплывающее `tab-changed` с `{ name }`.
   Свой `x-on:click` выполняется после переключения вкладки.
