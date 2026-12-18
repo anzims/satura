@@ -35,7 +35,7 @@ php artisan satura:theme --base=zinc --accent=blue
 
 | Группа | Компоненты |
 |---|---|
-| Элементы | `button`, `icon-button`, `icon`, `close`, `badge`, `spinner`, `divider`, `skeleton`, `progress`, `avatar`, `avatar-group`, `card`, `alert`, `empty-state` |
+| Элементы | `button`, `icon-button`, `icon`, `close`, `badge`, `spinner`, `divider`, `skeleton`, `progress`, `avatar`, `avatar-group`, `card`, `alert`, `empty-state`, `prose` |
 | Формы | `input`, `textarea`, `select`, `checkbox`, `radio`, `toggle`, `field`, `label`, `error`, `autocomplete`, `color-picker` |
 | Навигация | `breadcrumbs`, `pagination`, `accordion`, `tabs`, `steps` |
 | Оверлеи | `dropdown`, `menu`, `context-menu`, `popover`, `tooltip`, `modal`, `drawer`, `toast` |
