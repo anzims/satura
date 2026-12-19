@@ -90,3 +90,52 @@ it('dispatches tab-changed when switched', function (): void {
 
     expect($decoded)->toContain('$dispatch(\'tab-changed\', { name: "two" })');
 });
+
+it('syncs the active tab with the active prop controlled by the server', function (): void {
+    $html = (string) $this->blade('<x-sat::tabs active="two">
+        <x-slot:triggers>
+            <x-sat::tabs.trigger name="one">Первый</x-sat::tabs.trigger>
+            <x-sat::tabs.trigger name="two">Второй</x-sat::tabs.trigger>
+        </x-slot:triggers>
+        <x-sat::tabs.panel name="two">Текст</x-sat::tabs.panel>
+    </x-sat::tabs>');
+
+    expect($html)->toContain('data-active="two"');
+    expect($html)->toContain("active: 'two'");
+    expect($html)->toContain('MutationObserver');
+    expect($html)->toContain("attributeFilter: ['data-active']");
+    expect($html)->toContain('this.$el.dataset.active');
+
+    $uncontrolled = (string) $this->blade('<x-sat::tabs default="one">
+        <x-slot:triggers><x-sat::tabs.trigger name="one">Первый</x-sat::tabs.trigger></x-slot:triggers>
+        <x-sat::tabs.panel name="one">Текст</x-sat::tabs.panel>
+    </x-sat::tabs>');
+
+    expect($uncontrolled)->toContain("{ active: 'one' }");
+    expect($uncontrolled)->not->toContain('data-active');
+});
+
+it('fills tab states with a tone palette', function (): void {
+    $html = html_entity_decode((string) $this->blade('<x-sat::tabs default="one">
+        <x-slot:triggers>
+            <x-sat::tabs.trigger name="one" tone="green">Первый</x-sat::tabs.trigger>
+        </x-slot:triggers>
+        <x-sat::tabs.panel name="one">Текст</x-sat::tabs.panel>
+    </x-sat::tabs>'), ENT_QUOTES);
+
+    expect($html)->toContain('bg-green-100 text-green-800 hover:bg-green-200 dark:bg-green-950 dark:text-green-200 dark:hover:bg-green-900 border-green-600 dark:border-green-400');
+    expect($html)->toContain("'border-transparent text-green-700 hover:bg-green-100 dark:text-green-300 dark:hover:bg-green-950'");
+});
+
+it('overrides active and inactive classes explicitly', function (): void {
+    $html = html_entity_decode((string) $this->blade('<x-sat::tabs default="one">
+        <x-slot:triggers>
+            <x-sat::tabs.trigger name="one" tone="green" active-class="bg-sky-50 text-sky-700 border-sky-500" inactive-class="bg-white text-ui-muted">Первый</x-sat::tabs.trigger>
+        </x-slot:triggers>
+        <x-sat::tabs.panel name="one">Текст</x-sat::tabs.panel>
+    </x-sat::tabs>'), ENT_QUOTES);
+
+    expect($html)->toContain("? 'bg-sky-50 text-sky-700 border-sky-500'");
+    expect($html)->toContain(": 'bg-white text-ui-muted'");
+    expect($html)->not->toContain('bg-green-100');
+});

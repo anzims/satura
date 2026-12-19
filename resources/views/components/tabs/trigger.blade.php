@@ -2,14 +2,44 @@
     'name' => null,
     'color' => 'accent',
     'textColor' => false,
+    'tone' => null,
+    'activeClass' => null,
+    'inactiveClass' => null,
 ])
 
 @php
     $key = str_replace("'", "\\'", (string) $name);
 
+    $colors = \Anzims\Satura\Support\Colors::map();
+    $palette = $colors[$color] ?? $colors['accent'];
+
     $activeTone = \Anzims\Satura\Support\Colors::tabBorder($color)
         .' '
         .($textColor ? \Anzims\Satura\Support\Colors::tabText($color) : 'text-ui-fg');
+    $inactiveTone = 'border-transparent text-ui-muted hover:text-ui-fg';
+
+    // tone — имя палитры Colors: активная вкладка заливается soft-тоном,
+    // неактивная получает ghost-текст того же цвета.
+    if ($tone !== null && trim((string) $tone) !== '') {
+        $toneName = (string) $tone;
+        $tonePalette = $colors[$toneName] ?? null;
+
+        if ($tonePalette !== null) {
+            $activeTone = trim($tonePalette['soft'].' '.\Anzims\Satura\Support\Colors::tabBorder($toneName));
+            $inactiveTone = trim('border-transparent '.$tonePalette['ghost']);
+        }
+    }
+
+    if ($activeClass !== null && trim((string) $activeClass) !== '') {
+        $activeTone = trim((string) $activeClass);
+    }
+
+    if ($inactiveClass !== null && trim((string) $inactiveClass) !== '') {
+        $inactiveTone = trim((string) $inactiveClass);
+    }
+
+    $activeTone = str_replace("'", "\\'", $activeTone);
+    $inactiveTone = str_replace("'", "\\'", $inactiveTone);
 
     // Свой клик (переключение вкладки + событие) склеиваем с переданным
     // x-on:click: в элементе может быть только один такой атрибут, второй
@@ -29,9 +59,9 @@
     :tabindex="active === '{{ $key }}' ? '0' : '-1'"
     x-on:click="{{ $click }}"
     {{ $attributes->class([
-        '-mb-px cursor-pointer border-b-2 bg-transparent px-3 py-2 text-ui-sm font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ui-accent',
+        '-mb-px cursor-pointer border-b-2 px-3 py-2 text-ui-sm font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ui-accent',
     ]) }}
     :class="active === '{{ $key }}'
         ? '{{ $activeTone }}'
-        : 'border-transparent text-ui-muted hover:text-ui-fg'"
+        : '{{ $inactiveTone }}'"
 >{{ $slot }}</button>
