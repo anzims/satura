@@ -4,6 +4,7 @@
     'color' => 'accent',
     'type' => 'button',
     'loading' => false,
+    'href' => null,
 ])
 
 @php
@@ -13,10 +14,16 @@
     $padding = $variant === 'link'
         ? 'px-0'
         : \Anzims\Satura\Support\Sizes::paddingFor($size);
+    $isLink = $href !== null && $href !== '';
+    $tag = $isLink ? 'a' : 'button';
 @endphp
 
-<button
-    type="{{ $type }}"
+<{{ $tag }}
+    @if ($isLink)
+        href="{{ $href }}"
+    @else
+        type="{{ $type }}"
+    @endif
     @if ($loading) aria-busy="true" @endif
     {{ $attributes
         ->class([
@@ -29,11 +36,11 @@
             $padding,
             'pointer-events-none opacity-70' => $loading,
         ])
-        ->merge($loading ? ['disabled' => true] : []) }}
+        ->merge($loading && ! $isLink ? ['disabled' => true] : []) }}
 >
     @if ($loading)
         <x-sat::spinner :size="$size" />
     @endif
 
     {{ $slot }}
-</button>
+</{{ $tag }}>

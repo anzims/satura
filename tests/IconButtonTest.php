@@ -38,3 +38,17 @@ it('supports a circular shape', function (): void {
         ->assertSee('rounded-full', false)
         ->assertDontSee('rounded-[10px]', false);
 });
+
+it('renders an anchor when href is given', function (): void {
+    $html = (string) $this->blade('<x-sat::icon-button href="/file.pdf" label="Скачать" icon="download" download />');
+
+    expect($html)->toContain('<a');
+    expect($html)->toContain('href="/file.pdf"');
+    expect($html)->not->toContain('<button');
+    expect($html)->not->toContain('type="button"');
+    expect($html)->toContain('aria-label="Скачать"');
+    expect($html)->toContain('download');
+    expect($html)->toContain('size-10');
+    expect($html)->toContain('focus-visible:outline-2');
+    expect($html)->toContain('<svg');
+});

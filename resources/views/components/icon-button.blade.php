@@ -7,6 +7,7 @@
     'icon' => null,
     'shape' => 'square',
     'title' => null,
+    'href' => null,
 ])
 
 @php
@@ -14,10 +15,16 @@
     $palette = $colors[$color] ?? $colors['accent'];
     $tone = $palette[$variant] ?? $palette['ghost'];
     $radius = $shape === 'circle' ? 'rounded-full' : \Anzims\Satura\Support\Sizes::radiusFor($size);
+    $isLink = $href !== null && $href !== '';
+    $tag = $isLink ? 'a' : 'button';
 @endphp
 
-<button
-    type="{{ $type }}"
+<{{ $tag }}
+    @if ($isLink)
+        href="{{ $href }}"
+    @else
+        type="{{ $type }}"
+    @endif
     @if ($label) aria-label="{{ $label }}" @endif
     @if ($title) title="{{ $title }}" @endif
     {{ $attributes->class([
@@ -34,4 +41,4 @@
     @else
         {{ $slot }}
     @endif
-</button>
+</{{ $tag }}>
