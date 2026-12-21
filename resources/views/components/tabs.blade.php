@@ -24,7 +24,7 @@
 @if ($controlled)
 <div
     x-data="{
-        active: '{{ $key }}',
+        active: '',
         observer: null,
         syncActive() {
             const next = this.$el.dataset.active;
@@ -33,6 +33,7 @@
             }
         },
         init() {
+            this.active = this.$el.dataset.active ?? '';
             this.observer = new MutationObserver(() => this.syncActive());
             this.observer.observe(this.$el, { attributes: true, attributeFilter: ['data-active'] });
         },

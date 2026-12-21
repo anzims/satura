@@ -44,7 +44,7 @@ php artisan satura:theme --base=zinc --accent=blue
 
 ### Вкладки
 
-`<x-sat::tabs default="one">` — неуправляемый режим (клик переключает Alpine-состояние и шлёт `tab-changed`). `<x-sat::tabs :active="$tab" wire:model...>` — серверно-управляемая вкладка: значение приходит пропом `active`, на корне `data-active`, после morph Livewire Alpine подхватывает новое значение через `MutationObserver`.
+`<x-sat::tabs default="one">` — неуправляемый режим (клик переключает Alpine-состояние и шлёт `tab-changed`). `<x-sat::tabs :active="$tab" wire:model...>` — серверно-управляемая вкладка: значение приходит пропом `active` и атрибутом `data-active` на корне; `x-data` статичен, начальное значение читается из `data-active` в `init()`, а после morph Livewire Alpine обновляет `active` через `MutationObserver` без переинициализации `x-data`.
 
 `x-sat::tabs` также принимает `gap` (`none|xs|sm|md|lg`, по умолчанию `sm` = `gap-1`) и `wrap` (по умолчанию `true`; `:wrap="false"` заменяет `flex-wrap` на `flex-nowrap overflow-x-auto overflow-y-hidden whitespace-nowrap` — полоса вкладок остаётся в одну строку с горизонтальной прокруткой без вертикального скроллбара).
 
