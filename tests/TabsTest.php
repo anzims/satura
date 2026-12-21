@@ -139,3 +139,88 @@ it('overrides active and inactive classes explicitly', function (): void {
     expect($html)->toContain(": 'bg-white text-ui-muted'");
     expect($html)->not->toContain('bg-green-100');
 });
+
+it('renders default tablist gap and wrap classes', function (): void {
+    $html = (string) $this->blade('<x-sat::tabs default="one">
+        <x-slot:triggers><x-sat::tabs.trigger name="one">Первый</x-sat::tabs.trigger></x-slot:triggers>
+        <x-sat::tabs.panel name="one">Текст</x-sat::tabs.panel>
+    </x-sat::tabs>');
+
+    expect($html)->toContain('class="flex flex-wrap items-center gap-1 border-b border-ui-border"');
+});
+
+it('supports gap presets and nowrap with horizontal scroll', function (): void {
+    $cases = [
+        'none' => 'gap-0',
+        'xs' => 'gap-0.5',
+        'sm' => 'gap-1',
+        'md' => 'gap-2',
+        'lg' => 'gap-3',
+    ];
+
+    foreach ($cases as $gap => $class) {
+        $html = (string) $this->blade('<x-sat::tabs default="one" gap="'.$gap.'">
+            <x-slot:triggers><x-sat::tabs.trigger name="one">Первый</x-sat::tabs.trigger></x-slot:triggers>
+            <x-sat::tabs.panel name="one">Текст</x-sat::tabs.panel>
+        </x-sat::tabs>');
+
+        expect($html)->toContain('flex flex-wrap items-center '.$class.' border-b border-ui-border');
+    }
+
+    $unknown = (string) $this->blade('<x-sat::tabs default="one" gap="huge">
+        <x-slot:triggers><x-sat::tabs.trigger name="one">Первый</x-sat::tabs.trigger></x-slot:triggers>
+        <x-sat::tabs.panel name="one">Текст</x-sat::tabs.panel>
+    </x-sat::tabs>');
+
+    expect($unknown)->toContain('gap-1');
+
+    $nowrap = (string) $this->blade('<x-sat::tabs default="one" :wrap="false" gap="xs">
+        <x-slot:triggers><x-sat::tabs.trigger name="one">Первый</x-sat::tabs.trigger></x-slot:triggers>
+        <x-sat::tabs.panel name="one">Текст</x-sat::tabs.panel>
+    </x-sat::tabs>');
+
+    expect($nowrap)->toContain('flex flex-nowrap overflow-x-auto items-center gap-0.5 border-b border-ui-border');
+    expect($nowrap)->not->toContain('flex-wrap');
+
+    $stringFalse = (string) $this->blade('<x-sat::tabs default="one" wrap="false">
+        <x-slot:triggers><x-sat::tabs.trigger name="one">Первый</x-sat::tabs.trigger></x-slot:triggers>
+        <x-sat::tabs.panel name="one">Текст</x-sat::tabs.panel>
+    </x-sat::tabs>');
+
+    expect($stringFalse)->toContain('flex-nowrap overflow-x-auto');
+});
+
+it('supports trigger padding presets with md as the current default', function (): void {
+    $default = (string) $this->blade('<x-sat::tabs default="one">
+        <x-slot:triggers><x-sat::tabs.trigger name="one">Первый</x-sat::tabs.trigger></x-slot:triggers>
+        <x-sat::tabs.panel name="one">Текст</x-sat::tabs.panel>
+    </x-sat::tabs>');
+
+    expect($default)->toContain('border-b-2 px-3 py-2 text-ui-sm font-medium');
+
+    $cases = [
+        'xs' => 'px-1.5 py-1',
+        'sm' => 'px-2 py-1.5',
+        'md' => 'px-3 py-2',
+        'lg' => 'px-4 py-2.5',
+    ];
+
+    foreach ($cases as $padding => $class) {
+        $html = (string) $this->blade('<x-sat::tabs default="one">
+            <x-slot:triggers><x-sat::tabs.trigger name="one" padding="'.$padding.'">Первый</x-sat::tabs.trigger></x-slot:triggers>
+            <x-sat::tabs.panel name="one">Текст</x-sat::tabs.panel>
+        </x-sat::tabs>');
+
+        expect($html)->toContain('border-b-2 '.$class.' text-ui-sm font-medium');
+        if ($padding !== 'md') {
+            expect($html)->not->toContain(' border-b-2 px-3 py-2 ');
+        }
+    }
+
+    $unknown = (string) $this->blade('<x-sat::tabs default="one">
+        <x-slot:triggers><x-sat::tabs.trigger name="one" padding="huge">Первый</x-sat::tabs.trigger></x-slot:triggers>
+        <x-sat::tabs.panel name="one">Текст</x-sat::tabs.panel>
+    </x-sat::tabs>');
+
+    expect($unknown)->toContain('border-b-2 px-3 py-2 text-ui-sm font-medium');
+});

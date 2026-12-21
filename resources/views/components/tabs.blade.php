@@ -1,12 +1,24 @@
 @props([
     'default' => null,
     'active' => null,
+    'gap' => 'sm',
+    'wrap' => true,
 ])
 
 @php
     $controlled = $active !== null;
     $initial = $controlled ? (string) $active : (string) $default;
     $key = str_replace("'", "\\'", $initial);
+
+    $gaps = [
+        'none' => 'gap-0',
+        'xs' => 'gap-0.5',
+        'sm' => 'gap-1',
+        'md' => 'gap-2',
+        'lg' => 'gap-3',
+    ];
+    $gapClass = $gaps[$gap] ?? $gaps['sm'];
+    $wrapClass = filter_var($wrap, FILTER_VALIDATE_BOOLEAN) ? 'flex-wrap' : 'flex-nowrap overflow-x-auto';
 @endphp
 
 @if ($controlled)
@@ -34,7 +46,7 @@
 @else
 <div x-data="{ active: '{{ $key }}' }" {{ $attributes->class(['grid']) }}>
 @endif
-    <div role="tablist" class="flex flex-wrap items-center gap-1 border-b border-ui-border">
+    <div role="tablist" class="flex {{ $wrapClass }} items-center {{ $gapClass }} border-b border-ui-border">
         {{ $triggers ?? '' }}
     </div>
 
