@@ -6,6 +6,13 @@
 
 ### Added
 
+- `x-sat::tabs`: проп `gap` (`none|xs|sm|md|lg`, по умолчанию `sm` =
+  `gap-1`) управляет расстоянием между вкладками; `wrap` (bool, по умолчанию
+  `true`) при `false` вместо `flex-wrap` выводит `flex-nowrap overflow-x-auto`
+  — полоса вкладок остаётся в одну строку с горизонтальной прокруткой.
+- `x-sat::tabs.trigger`: проп `padding` (`xs|sm|md|lg`, по умолчанию `md` =
+  `px-3 py-2`) задаёт внутренние отступы вкладки (`xs` — `px-1.5 py-1`,
+  `sm` — `px-2 py-1.5`, `md` — `px-3 py-2`, `lg` — `px-4 py-2.5`).
 - `x-sat::tabs` принимает `active` — серверно-управляемую активную вкладку
   (Livewire): начальное значение и `data-active` на корне, `MutationObserver`
   синхронизирует Alpine после morph/ререндера. Без `active` разметка прежняя

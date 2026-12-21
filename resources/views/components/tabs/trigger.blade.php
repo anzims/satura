@@ -5,10 +5,19 @@
     'tone' => null,
     'activeClass' => null,
     'inactiveClass' => null,
+    'padding' => 'md',
 ])
 
 @php
     $key = str_replace("'", "\\'", (string) $name);
+
+    $paddings = [
+        'xs' => 'px-1.5 py-1',
+        'sm' => 'px-2 py-1.5',
+        'md' => 'px-3 py-2',
+        'lg' => 'px-4 py-2.5',
+    ];
+    $paddingClass = $paddings[$padding] ?? $paddings['md'];
 
     $colors = \Anzims\Satura\Support\Colors::map();
     $palette = $colors[$color] ?? $colors['accent'];
@@ -59,7 +68,7 @@
     :tabindex="active === '{{ $key }}' ? '0' : '-1'"
     x-on:click="{{ $click }}"
     {{ $attributes->class([
-        '-mb-px cursor-pointer border-b-2 px-3 py-2 text-ui-sm font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ui-accent',
+        '-mb-px cursor-pointer border-b-2 '.$paddingClass.' text-ui-sm font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ui-accent',
     ]) }}
     :class="active === '{{ $key }}'
         ? '{{ $activeTone }}'
