@@ -9,8 +9,9 @@
 - `x-sat::tabs`: проп `gap` (`none|xs|sm|md|lg`, по умолчанию `sm` =
   `gap-1`) управляет расстоянием между вкладками; `wrap` (bool, по умолчанию
   `true`) при `false` вместо `flex-wrap` выводит
-  `flex-nowrap overflow-x-auto whitespace-nowrap` — полоса вкладок остаётся
-  в одну строку (подписи не переносятся) с горизонтальной прокруткой.
+  `flex-nowrap overflow-x-auto overflow-y-hidden whitespace-nowrap` — полоса
+  вкладок остаётся в одну строку (подписи не переносятся) с горизонтальной
+  прокруткой без вертикального скроллбара.
 - `x-sat::tabs.trigger`: проп `padding` (`xs|sm|md|lg`, по умолчанию `md` =
   `px-3 py-2`) задаёт внутренние отступы вкладки (`xs` — `px-1.5 py-1`,
   `sm` — `px-2 py-1.5`, `md` — `px-3 py-2`, `lg` — `px-4 py-2.5`).

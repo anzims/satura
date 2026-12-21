@@ -179,7 +179,7 @@ it('supports gap presets and nowrap with horizontal scroll', function (): void {
         <x-sat::tabs.panel name="one">Текст</x-sat::tabs.panel>
     </x-sat::tabs>');
 
-    expect($nowrap)->toContain('flex flex-nowrap overflow-x-auto whitespace-nowrap items-center gap-0.5 border-b border-ui-border');
+    expect($nowrap)->toContain('flex flex-nowrap overflow-x-auto overflow-y-hidden whitespace-nowrap items-center gap-0.5 border-b border-ui-border');
     expect($nowrap)->not->toContain('flex-wrap');
 
     $stringFalse = (string) $this->blade('<x-sat::tabs default="one" wrap="false">
@@ -187,7 +187,7 @@ it('supports gap presets and nowrap with horizontal scroll', function (): void {
         <x-sat::tabs.panel name="one">Текст</x-sat::tabs.panel>
     </x-sat::tabs>');
 
-    expect($stringFalse)->toContain('flex-nowrap overflow-x-auto whitespace-nowrap');
+    expect($stringFalse)->toContain('flex-nowrap overflow-x-auto overflow-y-hidden whitespace-nowrap');
 });
 
 it('supports trigger padding presets with md as the current default', function (): void {
