@@ -16,9 +16,10 @@
   `px-3 py-2`) задаёт внутренние отступы вкладки (`xs` — `px-1.5 py-1`,
   `sm` — `px-2 py-1.5`, `md` — `px-3 py-2`, `lg` — `px-4 py-2.5`).
 - `x-sat::tabs` принимает `active` — серверно-управляемую активную вкладку
-  (Livewire): начальное значение и `data-active` на корне, `MutationObserver`
-  синхронизирует Alpine после morph/ререндера. Без `active` разметка прежняя
-  (`default`).
+  (Livewire): значение приходит в `data-active` на корне, `x-data` статичен
+  и читает начальное значение из `data-active` в `init()`; `MutationObserver`
+  синхронизирует Alpine после morph/ререндера без переинициализации `x-data`.
+  Без `active` разметка прежняя (`default`).
 - `x-sat::tabs.trigger`: `tone` — палитра Colors для статусной заливки
   (активная — `soft` + цветная линия, неактивная — `ghost`), а также
   `active-class` и `inactive-class` для явных классов состояния (перекрывают

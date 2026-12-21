@@ -101,10 +101,24 @@ it('syncs the active tab with the active prop controlled by the server', functio
     </x-sat::tabs>');
 
     expect($html)->toContain('data-active="two"');
-    expect($html)->toContain("active: 'two'");
+    expect($html)->toContain("active: ''");
+    expect($html)->not->toContain("active: 'two'");
+    expect($html)->toContain("this.active = this.\$el.dataset.active ?? ''");
     expect($html)->toContain('MutationObserver');
     expect($html)->toContain("attributeFilter: ['data-active']");
     expect($html)->toContain('this.$el.dataset.active');
+
+    $other = (string) $this->blade('<x-sat::tabs active="three">
+        <x-slot:triggers>
+            <x-sat::tabs.trigger name="three">Третий</x-sat::tabs.trigger>
+        </x-slot:triggers>
+        <x-sat::tabs.panel name="three">Текст</x-sat::tabs.panel>
+    </x-sat::tabs>');
+
+    preg_match('/x-data="([^"]+)"/', $html, $firstData);
+    preg_match('/x-data="([^"]+)"/', $other, $secondData);
+
+    expect($firstData[1])->toBe($secondData[1]);
 
     $uncontrolled = (string) $this->blade('<x-sat::tabs default="one">
         <x-slot:triggers><x-sat::tabs.trigger name="one">Первый</x-sat::tabs.trigger></x-slot:triggers>
