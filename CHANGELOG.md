@@ -6,6 +6,19 @@
 
 ### Added
 
+- `x-sat::tabs` принимает `active` — серверно-управляемую активную вкладку
+  (Livewire): начальное значение и `data-active` на корне, `MutationObserver`
+  синхронизирует Alpine после morph/ререндера. Без `active` разметка прежняя
+  (`default`).
+- `x-sat::tabs.trigger`: `tone` — палитра Colors для статусной заливки
+  (активная — `soft` + цветная линия, неактивная — `ghost`), а также
+  `active-class` и `inactive-class` для явных классов состояния (перекрывают
+  `tone`/`color`/`text-color`).
+- `x-sat::chip` — переключаемый/удаляемый фильтр-чип: `selected`, `removable`,
+  `color` (палитра для выбранного состояния), `size` (`xs|sm|md|lg`),
+  `remove-label`, `remove-attributes`; атрибуты (`wire:click`, `x-on:click`,
+  `disabled`, `class`) проходят на кнопку, крестик удаления шлёт всплывающее
+  `chip-remove` или своё событие из `remove-attributes`.
 - `x-sat::prose` — обёртка типографики для отрендеренного Markdown/HTML:
   заголовки h1–h6, абзацы, списки, цитаты, ссылки, `code`/`pre`, таблицы,
   изображения, `hr`. Размеры `size="sm"|"base"`, цвета и фон — на токенах
