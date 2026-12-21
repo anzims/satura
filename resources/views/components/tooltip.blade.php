@@ -95,6 +95,9 @@
         timer: null,
         hideTimer: null,
         autoTimer: null,
+        popoverTimer: null,
+        dialog: null,
+        dialogClose: null,
         fade: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 150,
         top: 0,
         left: 0,
@@ -111,6 +114,49 @@
         autoHide: {{ $autoHide }},
         init() {
             this.describe();
+            this.dialog = this.$refs.trigger ? this.$refs.trigger.closest('dialog') : null;
+            if (this.dialog) {
+                this.dialogClose = () => this.hide(true);
+                this.dialog.addEventListener('close', this.dialogClose);
+            }
+        },
+        destroy() {
+            clearTimeout(this.timer);
+            clearTimeout(this.hideTimer);
+            clearTimeout(this.autoTimer);
+            clearTimeout(this.popoverTimer);
+            if (this.dialog && this.dialogClose) {
+                this.dialog.removeEventListener('close', this.dialogClose);
+            }
+            this.hideTipNow();
+        },
+        showTip() {
+            const tip = this.$refs.tip;
+            if (! tip) {
+                return;
+            }
+
+            clearTimeout(this.popoverTimer);
+            this.popoverTimer = null;
+            if (typeof tip.showPopover === 'function' && ! tip.matches(':popover-open')) {
+                tip.showPopover();
+            }
+        },
+        hideTipNow() {
+            const tip = this.$refs.tip;
+            if (tip && typeof tip.hidePopover === 'function' && tip.matches(':popover-open')) {
+                tip.hidePopover();
+            }
+        },
+        hideTip(immediate = false) {
+            clearTimeout(this.popoverTimer);
+            this.popoverTimer = null;
+            if (immediate || this.fade === 0) {
+                this.hideTipNow();
+
+                return;
+            }
+            this.popoverTimer = setTimeout(() => this.hideTipNow(), this.fade);
         },
         describe() {
             // Подсказка — описание триггера для скринридеров. id плашки
@@ -149,6 +195,7 @@
             if (immediate || this.hideDelay === 0) {
                 this.open = false;
                 this.shown = false;
+                this.hideTip(immediate);
 
                 return;
             }
@@ -156,6 +203,7 @@
             this.hideTimer = setTimeout(() => {
                 this.open = false;
                 this.shown = false;
+                this.hideTip();
             }, this.hideDelay);
         },
         fits(side, trigger, w, h, margin) {
@@ -167,6 +215,7 @@
             }[side];
         },
         position() {
+            this.showTip();
             const trigger = this.$refs.trigger.getBoundingClientRect();
             const w = this.$refs.tip.offsetWidth;
             const h = this.$refs.tip.offsetHeight;
@@ -265,9 +314,10 @@
             x-cloak
             id="{{ $tipId }}"
             role="tooltip"
+            popover="manual"
             x-on:mouseenter="cancelHide()"
             x-on:mouseleave="hide()"
-            :style="'{{ $widthStyle }} top: ' + top + 'px; left: ' + left + 'px; visibility: ' + (shown ? 'visible' : 'hidden') + '; opacity: ' + (shown ? 1 : 0) + '; transition: opacity ' + fade + 'ms ease, visibility 0s linear ' + (shown ? 0 : fade) + 'ms'"
+            :style="'{{ $widthStyle }} margin: 0; border: 0; overflow: visible; right: auto; bottom: auto; top: ' + top + 'px; left: ' + left + 'px; visibility: ' + (shown ? 'visible' : 'hidden') + '; opacity: ' + (shown ? 1 : 0) + '; transition: opacity ' + fade + 'ms ease, visibility 0s linear ' + (shown ? 0 : fade) + 'ms'"
             class="pointer-events-auto fixed z-50 rounded-ui-sm {{ $bgClass }} px-2 py-1 text-ui-2xs text-white shadow-lg dark:text-neutral-900"
         >
             {{ $text ?? '' }}

@@ -242,3 +242,25 @@ it('can make only the background translucent', function (): void {
     expect((string) $this->blade('<x-sat::tooltip text="A" :bg-opacity="25">Т</x-sat::tooltip>'))
         ->toContain('bg-neutral-900/25 dark:bg-neutral-100/25');
 });
+
+it('renders the bubble in the top layer through the Popover API', function (): void {
+    $html = (string) $this->blade('<x-sat::tooltip text="A">Т</x-sat::tooltip>');
+
+    expect($html)->toContain('popover="manual"');
+    expect($html)->toContain('showPopover()');
+    expect($html)->toContain('hidePopover()');
+    expect($html)->toContain(':popover-open');
+    expect($html)->toContain('overflow: visible');
+    expect($html)->toContain('margin: 0; border: 0');
+    expect($html)->toContain('this.showTip();');
+});
+
+it('hides the bubble when its dialog closes', function (): void {
+    $html = (string) $this->blade('<x-sat::tooltip text="A">Т</x-sat::tooltip>');
+
+    expect($html)->toContain("this.\$refs.trigger.closest('dialog')");
+    expect($html)->toContain("this.dialog.addEventListener('close', this.dialogClose)");
+    expect($html)->toContain("this.dialog.removeEventListener('close', this.dialogClose)");
+    expect($html)->toContain('this.dialogClose = () => this.hide(true)');
+    expect($html)->toContain('this.hideTipNow()');
+});
