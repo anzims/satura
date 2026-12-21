@@ -46,7 +46,7 @@ php artisan satura:theme --base=zinc --accent=blue
 
 `<x-sat::tabs default="one">` — неуправляемый режим (клик переключает Alpine-состояние и шлёт `tab-changed`). `<x-sat::tabs :active="$tab" wire:model...>` — серверно-управляемая вкладка: значение приходит пропом `active`, на корне `data-active`, после morph Livewire Alpine подхватывает новое значение через `MutationObserver`.
 
-`x-sat::tabs` также принимает `gap` (`none|xs|sm|md|lg`, по умолчанию `sm` = `gap-1`) и `wrap` (по умолчанию `true`; `:wrap="false"` заменяет `flex-wrap` на `flex-nowrap overflow-x-auto` для горизонтальной прокрутки длинной полосы вкладок).
+`x-sat::tabs` также принимает `gap` (`none|xs|sm|md|lg`, по умолчанию `sm` = `gap-1`) и `wrap` (по умолчанию `true`; `:wrap="false"` заменяет `flex-wrap` на `flex-nowrap overflow-x-auto whitespace-nowrap` — полоса вкладок остаётся в одну строку с горизонтальной прокруткой).
 
 `x-sat::tabs.trigger`: `name`, `color`, `text-color`, `tone` (имя палитры `Colors`, например `green`, `blue`, `gray` — заливка активной вкладки `soft`, неактивной `ghost`), `active-class` и `inactive-class` (строки классов, перекрывают остальные настройки состояния), `padding` (`xs|sm|md|lg`, по умолчанию `md` = `px-3 py-2`; `xs` — `px-1.5 py-1`, `sm` — `px-2 py-1.5`, `lg` — `px-4 py-2.5`). Атрибуты (`wire:click`, `disabled`, `x-on:click`) уходят на кнопку; свой `x-on:click` выполняется после переключения.
 

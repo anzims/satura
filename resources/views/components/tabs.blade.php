@@ -18,7 +18,7 @@
         'lg' => 'gap-3',
     ];
     $gapClass = $gaps[$gap] ?? $gaps['sm'];
-    $wrapClass = filter_var($wrap, FILTER_VALIDATE_BOOLEAN) ? 'flex-wrap' : 'flex-nowrap overflow-x-auto';
+    $wrapClass = filter_var($wrap, FILTER_VALIDATE_BOOLEAN) ? 'flex-wrap' : 'flex-nowrap overflow-x-auto whitespace-nowrap';
 @endphp
 
 @if ($controlled)
