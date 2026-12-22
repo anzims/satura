@@ -6,6 +6,28 @@
 
 ### Added
 
+- `x-sat::copy-button` — кнопка копирования ссылки `url`: Clipboard API с
+  фолбэком через `execCommand('copy')` и временную `textarea` внутри
+  ближайшего `dialog[open]` (работает внутри `x-sat::modal`); на 1.5 с
+  (`duration`) меняет иконку на галочку, обновляет `aria-label`, шлёт
+  событие `copied` с `detail.url`, ставит `data-copied`. Пропсы `text`,
+  `tooltip`/`placement`, `copied-text`, `size`, `variant`, `color`,
+  `copied-color`, `icon`, `copied-icon`; тултип на Popover API.
+- `x-sat::cell-action` — абсолютный оверлей действий для ячейки/элемента:
+  показ по hover и focus-within без влияния на ширину колонки и раскладку,
+  скрытие по mouseleave/focusout, `pointer-events: none` у скрытого.
+  Позиция `position` (`right|left|center/inset/overlay`), `z`, `offset`,
+  `interactive` (визуальный пассивный оверлей), `block`; действия — слотом
+  `actions` или массивом `items` (иконки/кнопки/ссылки, тултипы, `click`,
+  `wireClick`, `attributes`). Совместим с `x-sat::tooltip` (Popover API) и
+  модалками.
+- Иконка `copy` в `x-sat::icon`.
+- `x-sat::drawer`: каждая панель изменяет ширину перетаскиванием ручки у
+  внутреннего края или стрелками клавиатуры; `resizable` (по умолчанию
+  `true`), `min-width` (по умолчанию `16rem`). В каскаде вложенная панель
+  оставляет родительской видимую полосу 32px — клик по ней закрывает
+  вложенные панели и возвращает к родительской; расширение вложенной панели
+  расширяет родительскую (и всю цепочку) на её ширину плюс полосу.
 - `x-sat::tabs`: проп `gap` (`none|xs|sm|md|lg`, по умолчанию `sm` =
   `gap-1`) управляет расстоянием между вкладками; `wrap` (bool, по умолчанию
   `true`) при `false` вместо `flex-wrap` выводит

@@ -38,8 +38,8 @@ it('renders a circle with border and without background', function (): void {
         ->assertDontSee('bg-red-100', false);
 });
 
-it('provides download, file and upload icons', function (): void {
-    foreach (['download', 'file', 'upload'] as $name) {
+it('provides download, file, upload and copy icons', function (): void {
+    foreach (['download', 'file', 'upload', 'copy'] as $name) {
         $this->blade('<x-sat::icon name="'.$name.'" />')
             ->assertSee('<svg', false)
             ->assertSee('stroke-width="1.75"', false);
